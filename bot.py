@@ -9,7 +9,7 @@ from flask import Flask
 from threading import Thread
 
 # ==========================================
-# שרת אינטרנט קטן לשמירה על הבוט באוויר ב-Render
+# שרת אינטרנט לשמירה על הבוט באוויר ב-Render
 # ==========================================
 app = Flask('')
 
@@ -37,7 +37,11 @@ class IdoBot(commands.Bot):
         super().__init__(command_prefix="!", intents=intents)
 
     async def setup_hook(self):
-        await self.tree.sync()
+        try:
+            synced = await self.tree.sync()
+            print(f"סונכרנו {len(synced)} פקודות סלאש בהצלחה!")
+        except Exception as e:
+            print(f"שגיאה בסנכרון פקודות סלאש: {e}")
 
 bot = IdoBot()
 POINTS_FILE = "points.json"
@@ -54,7 +58,7 @@ def save_points(data):
 
 @bot.event
 async def on_ready():
-    print(f"הבוט {bot.user} (עידו | מפעיל) מחובר ומוכן לפעולה!")
+    print(f"✅ הבוט {bot.user} (עידו | מפעיל) מחובר ומוכן לפעולה!")
 
 # ==========================================
 # פקודת סלאש: /הגרלה
@@ -144,6 +148,7 @@ async def leaderboard(ctx):
         await ctx.send("עדיין לא נצברו נקודות בשרת!")
         return
 
+    # התיקון: מיון לפי כמות הנקודות (x[1]) ולא לפי המזהה
     sorted_users = sorted(data.items(), key=lambda x: x[1], reverse=True)
     
     embed = discord.Embed(title="🏆 טבלת מצב נקודות - עידו | מפעיל", color=discord.Color.blue())
@@ -173,6 +178,9 @@ async def random_until(ctx, max_num: int):
 keep_alive()
 token = os.environ.get("TOKEN")
 if token:
-    bot.run(token)
+    try:
+        bot.run(token)
+    except Exception as e:
+        print(f"❌ שגיאה בהתחברות לדיסקורד (בדוק את הטוקן או את ה-Intents): {e}")
 else:
-    print("שגיאה: לא נמצא משתנה סביבה בשם TOKEN!")
+    print("❌ שגיאה: לא נמצא משתנה סביבה בשם TOKEN ב-Render!")
