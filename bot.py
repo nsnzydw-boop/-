@@ -61,6 +61,16 @@ async def on_ready():
     print(f"✅ הבוט {bot.user} (עידו | מפעיל) מחובר ומוכן לפעולה!")
 
 # ==========================================
+# פקודת סלאש: /say
+# ==========================================
+@bot.tree.command(name="say", description="שליחת הודעה בשם הבוט לערוץ")
+@app_commands.describe(הודעה="מה תרצה שהבוט יכתוב?")
+@app_commands.checks.has_permissions(manage_messages=True)
+async def say_command(interaction: discord.Interaction, הודעה: str):
+    await interaction.channel.send(הודעה)
+    await interaction.response.send_message("✅ ההודעה נשלחה לערוץ!", ephemeral=True)
+
+# ==========================================
 # פקודת סלאש: /הגרלה
 # ==========================================
 class GiveawayView(discord.ui.View):
@@ -148,7 +158,6 @@ async def leaderboard(ctx):
         await ctx.send("עדיין לא נצברו נקודות בשרת!")
         return
 
-    # התיקון: מיון לפי כמות הנקודות (x[1]) ולא לפי המזהה
     sorted_users = sorted(data.items(), key=lambda x: x[1], reverse=True)
     
     embed = discord.Embed(title="🏆 טבלת מצב נקודות - עידו | מפעיל", color=discord.Color.blue())
